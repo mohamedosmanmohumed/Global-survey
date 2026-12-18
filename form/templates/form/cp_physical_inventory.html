@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CP Physical Inventory Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            margin-bottom: 30px;
+            max-width: 1200px;
+        }
+        h2 {
+            text-align: center;
+            text-decoration: underline;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .header-section .row {
+            margin-bottom: 10px;
+        }
+        .header-label {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .form-control, .form-select {
+            border: none;
+            border-bottom: 1px solid #ced4da;
+            border-radius: 0;
+            padding: 5px 0;
+            background-color: transparent;
+        }
+        .form-control:focus, .form-select:focus {
+            box-shadow: none;
+            border-bottom: 2px solid #0d6efd;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .remarks-footer {
+            margin-top: 20px;
+        }
+        /* Custom styles to match the image closely */
+        .header-field-group {
+            display: flex;
+            align-items: baseline; 
+            margin-bottom: 1rem;
+        }
+        .header-field-group label {
+            white-space: nowrap;
+            margin-right: 10px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .header-field-group input, .header-field-group select {
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>CP Physical Inventory Form</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="row header-section">
+            <div class="col-md-6">
+                <!-- Left Column -->
+                <div class="header-field-group">
+                    <label>{{ form.date_of_count.label }}:</label>
+                    {{ form.date_of_count }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.cp_name.label }}:</label>
+                    {{ form.cp_name }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.district_name.label }}:</label>
+                    {{ form.district_name }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.geo_coordinates.label }}:</label>
+                    {{ form.geo_coordinates }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <!-- Right Column -->
+                <div class="header-field-group">
+                    <label>{{ form.name_of_counter.label }}:</label>
+                    {{ form.name_of_counter }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.cp_staff_name.label }}:</label>
+                    {{ form.cp_staff_name }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.fdp_name.label }}:</label>
+                    {{ form.fdp_name }}
+                </div>
+                <div class="header-field-group">
+                    <label>{{ form.type_of_fdp.label }}:</label>
+                    {{ form.type_of_fdp }}
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Commodity</th>
+                        <th>Number of Units (Bags / Cartons)</th>
+                        <th>Unit weight (Kgs)</th>
+                        <th>Batch</th>
+                        <th>Tonnage MT</th>
+                        <th>BBD</th>
+                        <th>Condition</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ formset.management_form }}
+                    {% for form in formset %}
+                        <tr>
+                            {{ form.id }}
+                            <td>{{ form.commodity }}</td>
+                            <td>{{ form.number_of_units }}</td>
+                            <td>{{ form.unit_weight_kgs }}</td>
+                            <td>{{ form.batch }}</td>
+                            <td>{{ form.tonnage_mt }}</td>
+                            <td>{{ form.bbd }}</td>
+                            <td>{{ form.condition }}</td>
+                            <td>{{ form.remarks }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="remarks-footer">
+            <label style="font-weight: bold; text-decoration: underline;">Remarks:...</label>
+            {{ form.overall_remarks }}
+        </div>
+
+        <div class="mt-4 text-center">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Inventory</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-calculate Tonnage MT
+        const rows = document.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            const unitsInput = row.querySelector('.units-input');
+            const weightInput = row.querySelector('.weight-input');
+            const tonnageInput = row.querySelector('.tonnage-input');
+            const commoditySelect = row.querySelector('.commodity-select');
+
+            function calculateTonnage() {
+                const units = parseFloat(unitsInput.value) || 0;
+                const weight = parseFloat(weightInput.value) || 0;
+                
+                if (units > 0 && weight > 0) {
+                    // Formula: (Units * Weight) / 1000
+                    const tonnage = (units * weight) / 1000;
+                    tonnageInput.value = tonnage.toFixed(3);
+                } else {
+                    tonnageInput.value = '';
+                }
+            }
+            
+            // Auto-fill existing rows if they have values (for edit mode)
+             calculateTonnage();
+
+            if (unitsInput && weightInput && tonnageInput) {
+                unitsInput.addEventListener('input', calculateTonnage);
+                weightInput.addEventListener('input', calculateTonnage);
+            }
+            
+            // Optional: Auto-fill weight based on commodity selection if standard weights exist
+            // Based on the image example, Sorghum has 50kg. We can pre-fill some defaults if desired,
+            // but the prompt says "text box" for unit weight, so we'll leave it manual for now.
+        });
+    });
+</script>
+
+</body>
+</html>

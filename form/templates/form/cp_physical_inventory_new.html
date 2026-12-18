@@ -1,0 +1,261 @@
+{% extends 'form/base.html' %}
+
+{% block title %}CP Physical Inventory Form{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>CP Physical Inventory Form</h2>
+        <div>
+            {% if user.role == 'admin' %}
+                <span class="badge bg-danger">Admin Access</span>
+            {% elif user.role == 'staff' %}
+                <span class="badge bg-success">Staff Access</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if user.role == 'admin' %}
+        <div class="alert alert-info">
+            <strong>Admin Note:</strong> As an admin, you can submit inventory forms on behalf of any CP. Your submissions will be marked as submitted by an admin user.
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_date_of_count" class="form-label">{{ form.date_of_count.label }}</label>
+                    {{ form.date_of_count }}
+                    {% if form.date_of_count.errors %}
+                        <div class="text-danger">
+                            {{ form.date_of_count.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_cp_name" class="form-label">{{ form.cp_name.label }}</label>
+                    {{ form.cp_name }}
+                    {% if form.cp_name.errors %}
+                        <div class="text-danger">
+                            {{ form.cp_name.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_district_name" class="form-label">{{ form.district_name.label }}</label>
+                    {{ form.district_name }}
+                    {% if form.district_name.errors %}
+                        <div class="text-danger">
+                            {{ form.district_name.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_geo_coordinates" class="form-label">{{ form.geo_coordinates.label }}</label>
+                    {{ form.geo_coordinates }}
+                    {% if form.geo_coordinates.errors %}
+                        <div class="text-danger">
+                            {{ form.geo_coordinates.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_name_of_counter" class="form-label">{{ form.name_of_counter.label }}</label>
+                    {{ form.name_of_counter }}
+                    {% if form.name_of_counter.errors %}
+                        <div class="text-danger">
+                            {{ form.name_of_counter.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_cp_staff_name" class="form-label">{{ form.cp_staff_name.label }}</label>
+                    {{ form.cp_staff_name }}
+                    {% if form.cp_staff_name.errors %}
+                        <div class="text-danger">
+                            {{ form.cp_staff_name.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">Your staff name will be auto-filled from your profile</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_fdp_name" class="form-label">{{ form.fdp_name.label }}</label>
+                    {{ form.fdp_name }}
+                    {% if form.fdp_name.errors %}
+                        <div class="text-danger">
+                            {{ form.fdp_name.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_type_of_fdp" class="form-label">{{ form.type_of_fdp.label }}</label>
+                    {{ form.type_of_fdp }}
+                    {% if form.type_of_fdp.errors %}
+                        <div class="text-danger">
+                            {{ form.type_of_fdp.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="mb-3">
+                    <label for="id_overall_remarks" class="form-label">{{ form.overall_remarks.label }}</label>
+                    {{ form.overall_remarks }}
+                    {% if form.overall_remarks.errors %}
+                        <div class="text-danger">
+                            {{ form.overall_remarks.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-3">Inventory Items</h4>
+        <div class="alert alert-info">
+            <strong>Action Column:</strong> Check the box to remove a specific item row when submitting the form. Leave unchecked to keep the item.
+        </div>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Commodity</th>
+                        <th>Number of Units (Bags / Cartons)</th>
+                        <th>Unit weight (Kgs)</th>
+                        <th>Batch</th>
+                        <th>Tonnage MT</th>
+                        <th>BBD</th>
+                        <th>Condition</th>
+                        <th>Remarks</th>
+                        <th>Action <small>(Delete)</small></th>
+                    </tr>
+                </thead>
+                <tbody id="items-table-body">
+                    {{ formset.management_form }}
+                    {% for form in formset.forms %}
+                        <tr>
+                            <td>{{ form.commodity }}</td>
+                            <td>{{ form.number_of_units }}</td>
+                            <td>{{ form.unit_weight_kgs }}</td>
+                            <td>{{ form.batch }}</td>
+                            <td>{{ form.tonnage_mt }}</td>
+                            <td>{{ form.bbd }}</td>
+                            <td>{{ form.condition }}</td>
+                            <td>{{ form.remarks }}</td>
+                            <td>{{ form.DELETE }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <button type="button" class="btn btn-outline-secondary" onclick="addItemRow()">
+                    <i class="fas fa-plus"></i> Add Item
+                </button>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Submit Inventory
+                </button>
+                <a href="{% url 'inventory_list' %}" class="btn btn-outline-info ms-2">
+                    <i class="fas fa-list"></i> View Submissions
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-calculate tonnage for all rows
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('units-input') || e.target.classList.contains('weight-input')) {
+            calculateTonnageForRow(e.target.closest('tr'));
+        }
+    });
+});
+
+function calculateTonnageForRow(row) {
+    const unitsInput = row.querySelector('.units-input');
+    const weightInput = row.querySelector('.weight-input');
+    const tonnageInput = row.querySelector('.tonnage-input');
+    
+    if (unitsInput && weightInput && tonnageInput) {
+        const units = parseFloat(unitsInput.value) || 0;
+        const weight = parseFloat(weightInput.value) || 0;
+        const tonnage = (units * weight) / 1000;
+        tonnageInput.value = tonnage.toFixed(3);
+    }
+}
+
+function addItemRow() {
+    const tbody = document.getElementById('items-table-body');
+    const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+    const currentFormCount = parseInt(totalForms.value);
+    
+    // Create new form element
+    const newForm = totalForms.cloneNode(true);
+    newForm.value = currentFormCount + 1;
+    totalForms.parentNode.appendChild(newForm);
+    
+    // Add new row (simplified - in production you'd want to properly clone the template)
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td><input type="text" name="form-${currentFormCount}-commodity" class="form-control"></td>
+        <td><input type="number" name="form-${currentFormCount}-number_of_units" class="form-control units-input" step="0.01"></td>
+        <td><input type="number" name="form-${currentFormCount}-unit_weight_kgs" class="form-control weight-input" step="0.01"></td>
+        <td><input type="text" name="form-${currentFormCount}-batch" class="form-control"></td>
+        <td><input type="number" name="form-${currentFormCount}-tonnage_mt" class="form-control tonnage-input" step="0.001" readonly></td>
+        <td><input type="date" name="form-${currentFormCount}-bbd" class="form-control"></td>
+        <td><select name="form-${currentFormCount}-condition" class="form-select">
+            <option value="Good">Good</option>
+            <option value="Damaged">Damaged</option>
+            <option value="Infested">Infested</option>
+            <option value="Expired">Expired</option>
+        </select></td>
+        <td><input type="text" name="form-${currentFormCount}-remarks" class="form-control"></td>
+        <td><input type="checkbox" name="form-${currentFormCount}-DELETE"></td>
+    `;
+    tbody.appendChild(newRow);
+}
+</script>
+{% endblock %}

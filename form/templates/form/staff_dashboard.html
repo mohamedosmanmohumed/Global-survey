@@ -1,0 +1,166 @@
+{% extends 'form/base.html' %}
+
+{% block title %}Staff Dashboard - {{ user.staff_name|default:user.username }}{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="container text-center">
+        <h1 class="mb-3">Staff Dashboard</h1>
+        <p class="lead">Welcome, {{ user.staff_name|default:user.username }}!</p>
+        {% if group_name %}
+            <p class="badge bg-info fs-6">{{ group_name }} Region</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Staff Profile Card -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Profile</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Username:</strong> {{ user.username }}</p>
+                            <p><strong>Staff Name:</strong> {{ user.staff_name|default:'Not provided' }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Role:</strong> 
+                                <span class="badge bg-success">Staff</span>
+                            </p>
+                            <p><strong>Group:</strong> {{ user.get_group_display|default:'Not assigned' }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-success">Approved</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if user.date_joined %}
+                        <hr>
+                        <p><strong>Member Since:</strong> {{ user.date_joined|date:"F d, Y" }}</p>
+                    {% endif %}
+
+                    <hr>
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Members Card -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Group Members</h5>
+                </div>
+                <div class="card-body">
+                    {% if group_name %}
+                        {% if group_members %}
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Role</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for member in group_members %}
+                                            <tr>
+                                                <td>{{ member.staff_name|default:member.username }}</td>
+                                                <td>
+                                                    {% if member.role == 'admin' %}
+                                                        <span class="badge bg-danger">Admin</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">Staff</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No other members in your group yet.</p>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            You haven't been assigned to a group yet. Please contact your admin.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-user-edit"></i> Edit Profile
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{% url 'cp_physical_inventory' %}" class="btn btn-outline-success">
+                                    <i class="fas fa-clipboard-list"></i> New Inventory
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{% url 'inventory_list' %}" class="btn btn-outline-info">
+                                    <i class="fas fa-list"></i> View Submissions
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">{{ group_members|length }}</h5>
+                    <p class="card-text">Group Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">{{ group_name|default:'Unassigned' }}</h5>
+                    <p class="card-text">Your Group</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Staff</h5>
+                    <p class="card-text">Your Role</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

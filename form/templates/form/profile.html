@@ -1,0 +1,74 @@
+{% extends 'form/base.html' %}
+
+{% block title %}Profile - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="container text-center">
+        <h1 class="mb-3">User Profile</h1>
+        <p class="lead">Welcome, {{ user.staff_name|default:user.username }}!</p>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Username:</strong> {{ user.username }}</p>
+                            <p><strong>Staff Name:</strong> {{ user.staff_name|default:'Not provided' }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Role:</strong> 
+                                <span class="badge bg-{% if user.role == 'admin' %}danger{% elif user.role == 'staff' %}success{% else %}warning{% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            </p>
+                            <p><strong>Group:</strong> {{ user.get_group_display|default:'Not assigned' }}</p>
+                            <p><strong>Status:</strong> 
+                                {% if user.is_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending Approval</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if user.created_by %}
+                        <hr>
+                        <p><strong>Created By:</strong> {{ user.created_by.username }} ({{ user.created_by.get_role_display }})</p>
+                    {% endif %}
+                    
+                    {% if user.date_joined %}
+                        <hr>
+                        <p><strong>Member Since:</strong> {{ user.date_joined|date:"F d, Y" }}</p>
+                    {% endif %}
+
+                    <hr>
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+
+            {% if user.role == 'admin' %}
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Admin Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-primary">Manage Users</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
